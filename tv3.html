@@ -13,6 +13,16 @@ a{color:#9DB4E8}a:hover{color:#C9D6F3}
 </style>
 
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0B1329}#stage{position:absolute;left:0;top:0;transform-origin:0 0}</style>
+<style>
+.row3>*{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;width:0;min-width:0}
+</style>
+<script>
+/* 오래된 TV 브라우저용: flex gap 을 모르면 여백(margin)으로 대신 넣는다 */
+function hasFlexGap(){var d=document.createElement('div');d.style.display='flex';d.style.flexDirection='column';d.style.rowGap='1px';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.body.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);return ok;}
+function fixGap(root){if(window.__gapOK===undefined){window.__gapOK=hasFlexGap();}if(window.__gapOK)return;
+var all=root.querySelectorAll('[style*="gap"]');for(var i=0;i<all.length;i++){var el=all[i],st=el.getAttribute('style')||'',m=st.match(/(^|;)\s*gap:\s*(\d+)px/);if(!m)continue;var g=m[2]+'px',col=/flex-direction:\s*column/.test(st);var kids=el.children,first=true;
+for(var j=0;j<kids.length;j++){var k=kids[j];var ks=k.getAttribute('style')||'';if(/position:\s*absolute/.test(ks))continue;if(first){first=false;continue;}if(/margin/.test(ks))continue;if(col){k.style.marginTop=g;}else{k.style.marginLeft=g;}}}}
+</script>
 </head>
 <body>
 <div id="stage">
@@ -34,21 +44,22 @@ a{color:#9DB4E8}a:hover{color:#C9D6F3}
 </div>
 <script>
 (function(){var W=1920,H=1080;function fit(){var s=Math.min(innerWidth/W,innerHeight/H);var r=document.getElementById('stage');r.style.transform='translate('+((innerWidth-W*s)/2)+'px,'+((innerHeight-H*s)/2)+'px) scale('+s+')';}
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);fit();fixGap(document);
 setTimeout(function(){location.reload();},10*60*1000);})();
 </script>
 <script>
 (function(){var days=['일','월','화','수','목','금','토'];function t(){var d=new Date(),h=d.getHours(),h12=h%12===0?12:h%12;
 document.getElementById('dateText').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+days[d.getDay()]+')';
-document.getElementById('timeText').textContent=(h<12?'오전 ':'오후 ')+h12+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');}
+document.getElementById('timeText').textContent=(h<12?'오전 ':'오후 ')+h12+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}
 t();setInterval(t,1000);})();
 </script>
 <script>
 (function(){var OFF=2,PERIOD=30000,boxes=[];
 fetch('/cards.html',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
 var d=new DOMParser().parseFromString(t,'text/html'),slot=document.getElementById('slot');
-for(var i=0;i<3;i++){var w=document.createElement('div');w.style.cssText='position:absolute;inset:0;display:flex;opacity:0;transition:opacity .9s ease';
+for(var i=0;i<3;i++){var w=document.createElement('div');w.style.cssText='position:absolute;top:0;left:0;right:0;bottom:0;display:flex;opacity:0;-webkit-transition:opacity .9s ease;transition:opacity .9s ease';
 w.appendChild(document.importNode(d.getElementById('g'+i).content,true));var g=w.firstElementChild;if(g){g.style.flex='1 1 auto';}slot.appendChild(w);boxes.push(w);}
+fixGap(slot);
 tick();setInterval(tick,1000);});
 function tick(){var k=Math.floor(Date.now()/PERIOD),cur=(OFF+k)%3;for(var i=0;i<3;i++){boxes[i].style.opacity=(i===cur)?'1':'0';}}
 })();
